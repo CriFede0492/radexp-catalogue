@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADEXP — Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #f7f5f0;
+  --white:  #fff;
+  --ink:    #111;
+  --muted:  #6b6b6b;
+  --border: #e4dfd5;
+  --gold:   #e8b84b;
+  --green:  #166534;
+  --green-light: #dcfce7;
+  --red:    #991b1b;
+  --red-light: #fee2e2;
+  --blue:   #1e40af;
+  --blue-light: #dbeafe;
+  --radius: 10px;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+.hidden { display: none !important; }
+
+/* ── AUTH SCREENS ── */
+.auth-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px; background: var(--ink);
+}
+.auth-card {
+  background: var(--white); border-radius: 16px; padding: 44px 40px;
+  width: 100%; max-width: 480px; box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+}
+.auth-logo { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 500; letter-spacing: 0.2em; margin-bottom: 4px; }
+.auth-logo em { color: var(--gold); font-style: normal; }
+.auth-subtitle { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 28px; }
+.auth-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.auth-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+.field label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.field input { border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); background: var(--bg); outline: none; transition: border-color 0.15s; }
+.field input:focus { border-color: var(--ink); background: var(--white); }
+.field-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.field-hint a { color: var(--ink); }
+.auth-btn { width: 100%; background: var(--ink); color: #fff; border: none; border-radius: 8px; padding: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
+.auth-btn:hover { background: #333; }
+.auth-btn:disabled { opacity: 0.5; cursor: default; }
+.auth-error { background: var(--red-light); color: var(--red); border-radius: 6px; padding: 10px 14px; font-size: 13px; margin-top: 12px; }
+.auth-switch { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
+.auth-switch button { background: none; border: none; color: var(--ink); font-size: 13px; cursor: pointer; font-weight: 500; text-decoration: underline; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* ── DASHBOARD ── */
+.dash-header { background: var(--ink); height: 58px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.dash-logo { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 500; letter-spacing: 0.2em; color: #fff; }
+.dash-logo em { color: var(--gold); font-style: normal; }
+.dash-logo span { font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); margin-left: 12px; text-transform: uppercase; }
+.dash-header-right { display: flex; align-items: center; gap: 10px; }
+.btn-sm { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 14px; border-radius: 5px; cursor: pointer; border: none; transition: opacity 0.15s; }
+.btn-sm:hover { opacity: 0.8; }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-ghost { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
+
+/* Stats */
+.stats-bar { background: var(--white); border-bottom: 1px solid var(--border); padding: 20px 32px; display: flex; gap: 32px; flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; gap: 3px; }
+.stat-val { font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; color: var(--ink); line-height: 1; }
+.stat-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stat-div { width: 1px; background: var(--border); align-self: stretch; }
+
+/* Toolbar */
+.toolbar { padding: 18px 32px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.search-wrap { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1.5px solid var(--border); border-radius: 8px; padding: 0 14px; flex: 1; min-width: 200px; max-width: 380px; }
+.search-wrap input { flex: 1; border: none; background: none; padding: 9px 0; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none; }
+.search-wrap input::placeholder { color: #bbb; }
+.tabs { display: flex; gap: 4px; }
+.tab { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 14px; border-radius: 6px; cursor: pointer; border: none; background: none; color: var(--muted); transition: background 0.12s, color 0.12s; }
+.tab.active { background: var(--ink); color: #fff; }
+.tab:hover:not(.active) { background: var(--border); color: var(--ink); }
+.tab-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 600; border-radius: 10px; min-width: 16px; padding: 0 4px; height: 16px; margin-left: 5px; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+
+/* Alert */
+.alert { padding: 12px 32px; font-size: 13.5px; line-height: 1.5; }
+.alert.error { background: var(--red-light); color: var(--red); }
+.alert.info  { background: var(--blue-light); color: var(--blue); }
+.alert.success { background: var(--green-light); color: var(--green); }
+
+/* Grid */
+.subs-main { padding: 0 32px 60px; }
+.loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; gap: 14px; color: var(--muted); }
+.spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.subs-empty { text-align: center; padding: 80px 20px; color: var(--muted); }
+.subs-empty .ei { font-size: 48px; display: block; margin-bottom: 14px; }
+.subs-empty h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--ink); }
+.subs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+
+/* Cards */
+.sub-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; cursor: pointer; transition: box-shadow 0.18s, transform 0.18s; }
+.sub-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.sub-card.is-reviewed { opacity: 0.6; }
+.sub-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 10px; }
+.sub-badge { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; flex-shrink: 0; }
+.sub-badge.new { background: var(--gold); color: var(--ink); }
+.sub-badge.reviewed { background: var(--green-light); color: var(--green); }
+.sub-date { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); }
+.sub-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.sub-company { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+.sub-meta { display: flex; flex-direction: column; gap: 5px; }
+.sub-row { display: flex; gap: 8px; font-size: 12.5px; align-items: flex-start; }
+.sub-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; min-width: 54px; padding-top: 2px; }
+.sub-val { color: #333; line-height: 1.4; }
+.sub-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.sub-btn { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 5px; cursor: pointer; border: 1.5px solid var(--border); background: none; color: var(--muted); transition: all 0.12s; text-decoration: none; display: inline-flex; align-items: center; }
+.sub-btn:hover { border-color: var(--ink); color: var(--ink); }
+.sub-btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.sub-btn.primary:hover { background: #333; }
+
+/* Detail panel */
+.detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; display: flex; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.detail-overlay.open { opacity: 1; pointer-events: all; }
+.detail-panel { background: var(--white); width: 100%; max-width: 560px; height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+.detail-overlay.open .detail-panel { transform: translateX(0); }
+.dp-head { background: var(--ink); padding: 22px 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.dp-badge { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 9px; border-radius: 4px; margin-bottom: 8px; display: inline-block; }
+.dp-badge.new { background: var(--gold); color: var(--ink); }
+.dp-badge.reviewed { background: var(--green); color: #fff; }
+.dp-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.dp-company { font-size: 14px; color: rgba(255,255,255,0.55); }
+.dp-close { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+.dp-close:hover { background: rgba(255,255,255,0.3); }
+.dp-body { padding: 24px 28px; }
+.dp-actions { display: flex; gap: 10px; margin-bottom: 24px; }
+.dp-btn { flex: 1; padding: 12px; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-align: center; border: none; transition: opacity 0.15s, background 0.15s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.dp-btn:hover { opacity: 0.85; }
+.dp-btn.review { background: var(--ink); color: #fff; }
+.dp-btn.review.done { background: var(--green); }
+.dp-btn.reply { background: var(--gold); color: var(--ink); }
+.dp-section { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+.dp-section:last-child { border-bottom: none; }
+.dp-sec-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.dp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dp-field { display: flex; flex-direction: column; gap: 3px; }
+.dp-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dp-val { font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+.dp-full { grid-column: 1 / -1; }
+.dp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-chip { font-size: 11.5px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); color: var(--ink); background: var(--bg); }
+.dp-text-box { background: var(--bg); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; line-height: 1.6; color: var(--ink); }
+.dp-date { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 16px; }
+
+@media (max-width: 640px) {
+  .auth-card { padding: 32px 22px; }
+  .stats-bar { padding: 16px 20px; gap: 20px; }
+  .toolbar { padding: 14px 20px; }
+  .subs-main { padding: 0 16px 40px; }
+  .subs-grid { grid-template-columns: 1fr; }
+  .detail-panel { max-width: 100%; }
+  .dash-header { padding: 0 20px; }
+  .dp-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══════════════════════════════════════════════════════════════════ -->
+<div id="sSetup">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">RAD<em>EXP</em></div>
+      <div class="auth-subtitle">Admin Portal — First-Time Setup</div>
+      <h2 class="auth-title">Set up your dashboard</h2>
+      <p class="auth-desc">This takes about 2 minutes and only happens once. Everything is saved privately on this device.</p>
+      <form id="setupForm">
+        <div class="field">
+          <label>Admin Password</label>
+          <input type="password" id="setupPw" placeholder="Choose a password for this page" required>
+          <div class="field-hint">You'll type this every time you open the admin portal.</div>
+        </div>
+        <hr class="divider">
+        <div class="field">
+          <label>Formspree API Key</label>
+          <input type="password" id="setupToken" placeholder="Paste your API key here" required>
+          <div class="field-hint">In Formspree: click your name (top right) → <strong>Account Settings</strong> → <strong>API Keys</strong> → <strong>Create API Key</strong>. Paste it here. Note: API access requires the <strong>Gold plan</strong> ($16/mo).</div>
+        </div>
+        <div class="field">
+          <label>Formspree Form ID</label>
+          <input type="text" id="setupFormId" placeholder="e.g. xyzabc12" required>
+          <div class="field-hint">In Formspree, open your form. The ID is the last part of the URL — e.g. formspree.io/forms/<strong>xyzabc12</strong></div>
+        </div>
+        <button class="auth-btn" type="submit" id="setupBtn">Save &amp; open dashboard →</button>
+        <div id="setupError" class="auth-error hidden"></div>
+        <hr class="divider">
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.6;">
+          <strong style="color:var(--ink)">On the free Formspree plan?</strong> The API isn't available yet, but you can still <a href="https://formspree.io/forms" target="_blank" style="color:var(--ink)">view all submissions at formspree.io/forms</a>. Come back here when you're ready to upgrade.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══════════════════════════════════════════════════════════════════ -->
+<div id="sLogin" class="hidden">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">RAD<em>EXP</em></div>
+      <div class="auth-subtitle">Admin Portal</div>
+      <h2 class="auth-title">Welcome back.</h2>
+      <p class="auth-desc">Enter your password to see all sourcing requests.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label>Admin Password</label>
+          <input type="password" id="loginPw" placeholder="Password" required autofocus>
+        </div>
+        <button class="auth-btn" type="submit">Open dashboard →</button>
+        <div id="loginError" class="auth-error hidden">Wrong password — try again.</div>
+      </form>
+      <div class="auth-switch">
+        Using a new device? <button onclick="resetSetup()">Reset credentials</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════════════════════════ -->
+<div id="sDash" class="hidden">
+  <header class="dash-header">
+    <div class="dash-logo">RAD<em>EXP</em><span>Sourcing Requests</span></div>
+    <div class="dash-header-right">
+      <button class="btn-sm btn-gold" onclick="exportCSV()">Export CSV</button>
+      <button class="btn-sm btn-ghost" onclick="fetchSubmissions(true)">↻ Refresh</button>
+      <button class="btn-sm btn-ghost" onclick="logout()">Log out</button>
+    </div>
+  </header>
+
+  <div id="dashAlert" class="alert hidden"></div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val" id="stTotal">—</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val" id="stNew">—</div><div class="stat-lbl">New</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val" id="stMonth">—</div><div class="stat-lbl">This Month</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val" id="stReviewed">—</div><div class="stat-lbl">Reviewed</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span style="color:#bbb">🔍</span>
+      <input id="searchInput" type="search" placeholder="Search by name, company, product, country…" oninput="renderGrid()">
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="all"      onclick="setTab(this)">All      <span class="tab-badge" id="cAll">0</span></button>
+      <button class="tab"        data-tab="new"      onclick="setTab(this)">New      <span class="tab-badge" id="cNew">0</span></button>
+      <button class="tab"        data-tab="reviewed" onclick="setTab(this)">Reviewed <span class="tab-badge" id="cRev">0</span></button>
+    </div>
+  </div>
+
+  <div class="subs-main">
+    <div id="subsLoading" class="loading-wrap"><div class="spinner"></div><div>Loading requests…</div></div>
+    <div id="subsGrid" class="subs-grid hidden"></div>
+    <div id="subsEmpty" class="subs-empty hidden">
+      <span class="ei">📭</span>
+      <h3>No requests yet</h3>
+      <p>Requests from your catalogue will appear here once someone submits the form.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DETAIL PANEL ═══════════════════════════════════════════════════════════ -->
+<div id="detailOverlay" class="detail-overlay" onclick="maybeCloseDetail(event)">
+  <div class="detail-panel">
+    <div class="dp-head">
+      <div>
+        <div class="dp-badge" id="dpBadge"></div>
+        <div class="dp-name" id="dpName"></div>
+        <div class="dp-company" id="dpCompany"></div>
+      </div>
+      <button class="dp-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="dp-body">
+      <div class="dp-actions">
+        <button class="dp-btn review" id="dpRevBtn" onclick="toggleReviewed()">✓ Mark reviewed</button>
+        <a class="dp-btn reply" id="dpReplyBtn" href="#">✉ Reply</a>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sec-title">Products Requested</div>
+        <div class="dp-chips" id="dpProducts"></div>
+        <div id="dpCustomWrap" style="margin-top:10px;display:none">
+          <div class="dp-lbl" style="margin-bottom:4px">Custom / Other</div>
+          <div class="dp-text-box" id="dpCustom"></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sec-title">Quantity &amp; Delivery</div>
+        <div class="dp-grid">
+          <div class="dp-field"><div class="dp-lbl">Quantity</div><div class="dp-val" id="dpQty">—</div></div>
+          <div class="dp-field"><div class="dp-lbl">Frequency</div><div class="dp-val" id="dpFreq">—</div></div>
+          <div class="dp-field dp-full"><div class="dp-lbl">Target Date</div><div class="dp-val" id="dpDelivery">—</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sec-title">Shipping Destination</div>
+        <div class="dp-grid">
+          <div class="dp-field"><div class="dp-lbl">Country</div><div class="dp-val" id="dpCountry">—</div></div>
+          <div class="dp-field"><div class="dp-lbl">Port / City</div><div class="dp-val" id="dpPort">—</div></div>
+          <div class="dp-field dp-full"><div class="dp-lbl">Incoterms</div><div class="dp-val" id="dpInco">—</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sec-title">Contact Details</div>
+        <div class="dp-grid">
+          <div class="dp-field"><div class="dp-lbl">Full Name</div><div class="dp-val" id="dpCName">—</div></div>
+          <div class="dp-field"><div class="dp-lbl">Company</div><div class="dp-val" id="dpCComp">—</div></div>
+          <div class="dp-field"><div class="dp-lbl">Email</div><div class="dp-val" id="dpEmail">—</div></div>
+          <div class="dp-field"><div class="dp-lbl">Phone</div><div class="dp-val" id="dpPhone">—</div></div>
+          <div class="dp-field dp-full" id="dpNotesWrap" style="display:none">
+            <div class="dp-lbl">Notes</div>
+            <div class="dp-text-box" id="dpNotes"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-date" id="dpDate"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE KEYS ──────────────────────────────────────────────────────────────
+const K = { PW:'radexp_pw', TOKEN:'radexp_fs_token', FORM:'radexp_fs_form', REV:'radexp_reviewed' };
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let SUBS     = [];
+let REVIEWED = new Set(JSON.parse(localStorage.getItem(K.REV) || '[]'));
+let ACTIVE   = null;
+let TAB      = 'all';
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+(function boot() {
+  if (!localStorage.getItem(K.PW) || !localStorage.getItem(K.TOKEN)) {
+    showScreen('sSetup');
+  } else {
+    showScreen('sLogin');
+    document.getElementById('loginPw').focus();
+  }
+})();
+
+function showScreen(id) {
+  ['sSetup','sLogin','sDash'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+}
+
+// ── SHA-256 PASSWORD HASH ─────────────────────────────────────────────────────
+async function sha256(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────────
+document.getElementById('setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('setupBtn');
+  const err = document.getElementById('setupError');
+  err.classList.add('hidden');
+  btn.disabled = true; btn.textContent = 'Verifying…';
+
+  const pw     = document.getElementById('setupPw').value;
+  const token  = document.getElementById('setupToken').value.trim();
+  const formId = document.getElementById('setupFormId').value.trim();
+
+  try {
+    // Test the API key by fetching form info
+    const res = await fetch(`https://formspree.io/api/0/forms/${formId}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
+    });
+    if (res.status === 401) throw new Error('Invalid API key. Please double-check it.');
+    if (res.status === 404) throw new Error('Form ID not found. Please double-check it.');
+    if (!res.ok) throw new Error(`Connection failed (${res.status}). Check your API key and form ID.`);
+
+    localStorage.setItem(K.PW,    await sha256(pw));
+    localStorage.setItem(K.TOKEN, token);
+    localStorage.setItem(K.FORM,  formId);
+
+    showScreen('sLogin');
+    document.getElementById('loginPw').focus();
+  } catch(ex) {
+    err.textContent = ex.message;
+    err.classList.remove('hidden');
+  }
+  btn.disabled = false; btn.textContent = 'Save & open dashboard →';
+});
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('loginError');
+  err.classList.add('hidden');
+  if (await sha256(document.getElementById('loginPw').value) !== localStorage.getItem(K.PW)) {
+    err.classList.remove('hidden');
+    document.getElementById('loginPw').value = '';
+    return;
+  }
+  showScreen('sDash');
+  fetchSubmissions();
+});
+
+function logout()     { showScreen('sLogin'); document.getElementById('loginPw').value = ''; SUBS = []; }
+function resetSetup() {
+  if (!confirm('This will clear your saved credentials. You will need to enter them again.')) return;
+  [K.PW, K.TOKEN, K.FORM].forEach(k => localStorage.removeItem(k));
+  showScreen('sSetup');
+}
+
+// ── FETCH SUBMISSIONS ─────────────────────────────────────────────────────────
+async function fetchSubmissions(showAlert = false) {
+  const formId = localStorage.getItem(K.FORM);
+  const token  = localStorage.getItem(K.TOKEN);
+  const al     = document.getElementById('dashAlert');
+  const ld     = document.getElementById('subsLoading');
+  const gr     = document.getElementById('subsGrid');
+
+  gr.classList.add('hidden');
+  ld.classList.remove('hidden');
+  al.classList.add('hidden');
+
+  try {
+    const res = await fetch(
+      `https://formspree.io/api/0/forms/${formId}/submissions?pageSize=500`,
+      { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } }
+    );
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const json = await res.json();
+    // Formspree returns { submissions: [...] }
+    SUBS = (json.submissions || []).sort((a,b) => new Date(b._date) - new Date(a._date));
+    renderGrid();
+    if (showAlert) {
+      showBanner('success', `✓ Refreshed — ${SUBS.length} request${SUBS.length!==1?'s':''} loaded.`);
+      setTimeout(() => al.classList.add('hidden'), 3000);
+    }
+  } catch(ex) {
+    showBanner('error', `Could not load submissions: ${ex.message}`);
+    SUBS = [];
+    renderGrid();
+  }
+  ld.classList.add('hidden');
+  gr.classList.remove('hidden');
+}
+
+function showBanner(type, msg) {
+  const el = document.getElementById('dashAlert');
+  el.className = `alert ${type}`;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function setTab(btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active'); TAB = btn.dataset.tab; renderGrid();
+}
+
+function renderGrid() {
+  const q    = (document.getElementById('searchInput').value||'').toLowerCase();
+  const newC = SUBS.filter(s => !REVIEWED.has(s._id)).length;
+  const revC = SUBS.filter(s =>  REVIEWED.has(s._id)).length;
+
+  // Stats
+  document.getElementById('stTotal').textContent = SUBS.length;
+  document.getElementById('stNew').textContent   = newC;
+  document.getElementById('stReviewed').textContent = revC;
+  const now = new Date();
+  document.getElementById('stMonth').textContent = SUBS.filter(s => {
+    const d = new Date(s._date); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  }).length;
+
+  // Tab counts
+  document.getElementById('cAll').textContent = SUBS.length;
+  document.getElementById('cNew').textContent = newC;
+  document.getElementById('cRev').textContent = revC;
+
+  // Filter
+  const visible = SUBS.filter(s => {
+    if (TAB==='new'      &&  REVIEWED.has(s._id)) return false;
+    if (TAB==='reviewed' && !REVIEWED.has(s._id)) return false;
+    if (q) {
+      const hay = [s['full-name'],s.company,s.email,s['products-selected'],s['destination-country'],s['port-city'],s.notes].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid  = document.getElementById('subsGrid');
+  const empty = document.getElementById('subsEmpty');
+  if (!visible.length) { grid.innerHTML=''; grid.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden'); grid.classList.remove('hidden');
+  grid.innerHTML = visible.map(buildCard).join('');
+}
+
+function buildCard(s) {
+  const isR   = REVIEWED.has(s._id);
+  const name  = s['full-name'] || s.email || 'Unknown';
+  const comp  = s.company || '';
+  const prods = (s['products-selected']||'').split(',').filter(Boolean).map(p=>p.trim());
+  const dest  = [s['destination-country'],s['port-city']].filter(Boolean).join(' — ') || '—';
+  const date  = fmtDate(s._date);
+
+  return `<div class="sub-card ${isR?'is-reviewed':''}" onclick="openDetail('${s._id}')">
+    <div class="sub-top">
+      <span class="sub-badge ${isR?'reviewed':'new'}">${isR?'Reviewed':'New'}</span>
+      <span class="sub-date">${date}</span>
+    </div>
+    <div class="sub-name">${esc(name)}</div>
+    <div class="sub-company">${esc(comp)}</div>
+    <div class="sub-meta">
+      <div class="sub-row"><span class="sub-lbl">Products</span><span class="sub-val">${prods.length?esc(prods.slice(0,3).join(', '))+(prods.length>3?'…':''):'—'}</span></div>
+      <div class="sub-row"><span class="sub-lbl">To</span><span class="sub-val">${esc(dest)}</span></div>
+      ${s.quantity?`<div class="sub-row"><span class="sub-lbl">Qty</span><span class="sub-val">${esc(s.quantity)}</span></div>`:''}
+    </div>
+    <div class="sub-actions" onclick="event.stopPropagation()">
+      <button class="sub-btn primary" onclick="openDetail('${s._id}')">View details</button>
+      ${s.email?`<a class="sub-btn" href="mailto:${esc(s.email)}?subject=Re:%20Your%20RADEXP%20Sourcing%20Request">Reply</a>`:''}
+      <button class="sub-btn" onclick="quickToggle('${s._id}',event)">${isR?'Undo':'Mark reviewed'}</button>
+    </div>
+  </div>`;
+}
+
+// ── DETAIL PANEL ──────────────────────────────────────────────────────────────
+function openDetail(id) {
+  const s = SUBS.find(x => x._id===id); if (!s) return;
+  ACTIVE = s;
+  const isR = REVIEWED.has(id);
+
+  // Header
+  document.getElementById('dpBadge').textContent  = isR ? 'Reviewed' : 'New';
+  document.getElementById('dpBadge').className    = 'dp-badge ' + (isR?'reviewed':'new');
+  document.getElementById('dpName').textContent   = s['full-name'] || 'Unknown';
+  document.getElementById('dpCompany').textContent = s.company || '';
+
+  // Products
+  const prods = (s['products-selected']||'').split(',').filter(p=>p.trim());
+  document.getElementById('dpProducts').innerHTML = prods.map(p=>`<span class="dp-chip">${esc(p.trim())}</span>`).join('')||'<span style="color:var(--muted);font-size:13px">None selected</span>';
+  const cw = document.getElementById('dpCustomWrap');
+  if (s['custom-product-request']?.trim()) { document.getElementById('dpCustom').textContent=s['custom-product-request']; cw.style.display='block'; } else { cw.style.display='none'; }
+
+  // Quantity
+  document.getElementById('dpQty').textContent      = s.quantity           || '—';
+  document.getElementById('dpFreq').textContent     = s.frequency          || '—';
+  document.getElementById('dpDelivery').textContent = s['delivery-date']   || '—';
+
+  // Shipping
+  document.getElementById('dpCountry').textContent  = s['destination-country'] || '—';
+  document.getElementById('dpPort').textContent     = s['port-city']       || '—';
+  document.getElementById('dpInco').textContent     = s.incoterms          || '—';
+
+  // Contact
+  document.getElementById('dpCName').textContent = s['full-name'] || '—';
+  document.getElementById('dpCComp').textContent = s.company      || '—';
+  document.getElementById('dpEmail').textContent = s.email        || '—';
+  document.getElementById('dpPhone').textContent = s.phone        || '—';
+  const nw = document.getElementById('dpNotesWrap');
+  if (s.notes?.trim()) { document.getElementById('dpNotes').textContent=s.notes; nw.style.display='block'; } else { nw.style.display='none'; }
+
+  // Review btn
+  const rb = document.getElementById('dpRevBtn');
+  rb.textContent = isR ? '↩ Mark as new' : '✓ Mark reviewed';
+  rb.className   = 'dp-btn review' + (isR?' done':'');
+
+  // Reply link
+  const subj = encodeURIComponent(`Re: Your RADEXP Sourcing Request — ${s['full-name']||''}`);
+  const body = encodeURIComponent(`Dear ${s['full-name']||''},\n\nThank you for your sourcing request.\n\nProducts: ${s['products-selected']||'—'}\nDestination: ${s['destination-country']||'—'}\n\n`);
+  const ra = document.getElementById('dpReplyBtn');
+  ra.href = s.email ? `mailto:${s.email}?subject=${subj}&body=${body}` : '#';
+  ra.style.opacity = s.email ? '1' : '0.4';
+
+  document.getElementById('dpDate').textContent = 'Submitted ' + fmtDateFull(s._date);
+
+  document.getElementById('detailOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.detail-panel').scrollTop = 0;
+}
+
+function closeDetail()          { document.getElementById('detailOverlay').classList.remove('open'); document.body.style.overflow=''; }
+function maybeCloseDetail(e)    { if (e.target===document.getElementById('detailOverlay')) closeDetail(); }
+
+// ── REVIEWED STATE ────────────────────────────────────────────────────────────
+function saveReviewed() { localStorage.setItem(K.REV, JSON.stringify([...REVIEWED])); }
+function toggleReviewed() {
+  if (!ACTIVE) return;
+  REVIEWED.has(ACTIVE._id) ? REVIEWED.delete(ACTIVE._id) : REVIEWED.add(ACTIVE._id);
+  saveReviewed(); openDetail(ACTIVE._id); renderGrid();
+}
+function quickToggle(id, e) {
+  e.stopPropagation();
+  REVIEWED.has(id) ? REVIEWED.delete(id) : REVIEWED.add(id);
+  saveReviewed(); renderGrid();
+}
+
+// ── EXPORT CSV ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  if (!SUBS.length) return alert('No submissions to export.');
+  const cols = ['Date','Name','Company','Email','Phone','Products','Custom Request','Quantity','Frequency','Delivery Date','Country','Port','Incoterms','Notes','Status'];
+  const rows = SUBS.map(s => [
+    fmtDate(s._date), s['full-name'], s.company, s.email, s.phone,
+    s['products-selected'], s['custom-product-request'],
+    s.quantity, s.frequency, s['delivery-date'],
+    s['destination-country'], s['port-city'], s.incoterms, s.notes,
+    REVIEWED.has(s._id) ? 'Reviewed' : 'New'
+  ].map(v=>`"${(v||'').replace(/"/g,'""')}"`));
+  const csv = [cols.map(c=>`"${c}"`).join(','),...rows.map(r=>r.join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `radexp-requests-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fmtDate(iso)     { return new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }
+function fmtDateFull(iso) { return new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function esc(s)           { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeDetail(); });
+</script>
+</body>
+</html>
